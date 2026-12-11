@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Minimarket - Reporte General</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+<nav class="navbar navbar-expand-lg navbar-dark bg-success mb-4">
+  <div class="container">
+    <a class="navbar-brand fw-bold" href="/">🛒 BDMinimarket</a>
+    <div class="navbar-nav">
+      <a class="nav-link" href="/">Catálogo</a>
+      <a class="nav-link" href="/productos">Productos (Stock)</a>
+      <a class="nav-link" href="/clientes">Clientes</a>
+      <a class="nav-link" href="/nueva-venta">Registrar Venta</a>
+      <a class="nav-link active fw-bold" href="/reporte">Reporte General</a>
+    </div>
+  </div>
+</nav>
+
+<div class="container-fluid px-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3>📊 Reporte Consolidado de Ventas (7 Tablas Unidas)</h3>
+        <div class="card bg-success text-white px-3 py-2 shadow-sm">
+            <span class="small">Total Recaudado:</span>
+            <h4 class="mb-0 fw-bold">S/ {{ "%.2f"|format(total_recaudado) }}</h4>
+        </div>
+    </div>
+
+    <div class="table-responsive bg-white shadow-sm rounded p-2">
+        <table class="table table-bordered table-hover table-sm align-middle" style="font-size: 0.85rem;">
+            <thead class="table-dark text-center">
+                <tr>
+                    <th>Cód. Venta</th>
+                    <th>Fecha</th>
+                    <th>Cliente (DNI/RUC)</th>
+                    <th>Contacto Cliente</th>
+                    <th>Empleado (Rol)</th>
+                    <th>Producto / Categoría</th>
+                    <th>Precio Unit.</th>
+                    <th>Monto Total</th>
+                    <th>Detalle Pago</th>
+                    <th>Comprobante</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in registros %}
+                <tr>
+                    <td class="text-center fw-bold">#{{ r.codigo_venta }}</td>
+                    <td>{{ r.fecha_venta }}</td>
+                    <td>
+                        <strong>{{ r.cliente_nombre }} {{ r.cliente_apellidos }}</strong><br>
+                        <small class="text-muted">DNI: {{ r.cliente_dni }} | RUC: {{ r.cliente_ruc or '-' }}</small>
+                    </td>
+                    <td>
+                        <small>{{ r.cliente_direccion }}<br>Tel: {{ r.cliente_telefono }} | {{ r.cliente_email }}</small>
+                    </td>
+                    <td>
+                        {{ r.empleado_nombre }} {{ r.empleado_apellidos }}<br>
+                        <span class="badge bg-info text-dark">{{ r.empleado_rol }}</span>
+                    </td>
+                    <td>
+                        <strong>{{ r.nombre_del_producto }}</strong><br>
+                        <span class="badge bg-secondary">{{ r.categoria }}</span>
+                    </td>
+                    <td class="text-end">S/ {{ r.precio }}</td>
+                    <td class="text-end fw-bold text-success">S/ {{ r.monto_total }}</td>
+                    <td>
+                        <small>
+                            {% if r.codigo_yape != 'No aplica' %}Yape: {{ r.codigo_yape }}{% endif %}
+                            {% if r.codigo_plin != 'No aplica' %}Plin: {{ r.codigo_plin }}{% endif %}
+                            {% if r.codigo_tarjeta_de_debito != 'No aplica' %}Débito: {{ r.codigo_tarjeta_de_debito }}{% endif %}
+                            {% if r.efectivo > 0 %}Efectivo: S/ {{ r.efectivo }}{% endif %}
+                            {% if r.codigo_yape == 'No aplica' and r.codigo_plin == 'No aplica' and r.codigo_tarjeta_de_debito == 'No aplica' and r.efectivo == 0 %}
+                            Crédito: #{{ r.codigo_tarjeta_de_credito }}
+                            {% endif %}
+                        </small>
+                    </td>
+                    <td class="text-center">
+                        {% if r.boleta != 'No aplica' %}
+                            <span class="badge bg-primary">Boleta: {{ r.boleta }}</span>
+                        {% else %}
+                            <span class="badge bg-warning text-dark">Factura: {{ r.factura }}</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>
